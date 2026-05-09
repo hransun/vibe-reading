@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { matchChapters } from '@/lib/ai/relevance'
 import { checkAndIncrement, quotaErrorMessage } from '@/lib/usage/quota'
+import { requireBookOwner } from '@/lib/api-helpers'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -44,14 +45,8 @@ export async function POST(request: Request) {
 
   const db = createAdminClient()
 
-  const { data: book } = await db
-    .from('books')
-    .select('id, owner_id')
-    .eq('id', body.bookId)
-    .single()
-  if (!book || book.owner_id !== user.id) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-  }
+  const ownership = await requireBookOwner(db, body.bookId, user.id)
+  if ('error' in ownership) return ownership.error
 
   const { data: question, error: qError } = await db
     .from('questions')

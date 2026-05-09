@@ -87,6 +87,11 @@ CRON_SECRET=                    # any random string for local
 
 Then set up the schema. In Supabase Dashboard → SQL Editor, paste **Path A** from [`docs/vibe-reading-implementation.md`](./docs/vibe-reading-implementation.md#phase-2--数据库-schema-v2) (the "fresh install" SQL block). It creates the `vr` schema, all tables, RLS policies, and indexes. Add `vr` to **Settings → API → Exposed Schemas**.
 
+Then run the incremental migrations in order — also via SQL Editor:
+
+1. [`scripts/migrate-v2.2-rate-limit.sql`](./scripts/migrate-v2.2-rate-limit.sql) — per-user daily quota table + `vr.bump_usage` function
+2. [`scripts/migrate-v2.3-storage-quota.sql`](./scripts/migrate-v2.3-storage-quota.sql) — `size_bytes` column on `vr.books`
+
 ```bash
 npm run db:types    # regenerate types/db.ts (optional but recommended)
 npm run dev

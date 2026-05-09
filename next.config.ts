@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import path from 'path'
 
 const nextConfig: NextConfig = {
   experimental: {
@@ -7,6 +8,11 @@ const nextConfig: NextConfig = {
     // + UploadDropzone.tsx), so without this raise the proxy truncates
     // large uploads and the multipart body fails to parse.
     proxyClientMaxBodySize: '50mb',
+  },
+  turbopack: {
+    // Tells Turbopack where to find the lockfile so it doesn't warn about
+    // not being able to resolve the workspace root.
+    root: path.resolve(__dirname),
   },
 }
 

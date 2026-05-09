@@ -1,11 +1,5 @@
 import 'server-only'
-import OpenAI from 'openai'
-
-let client: OpenAI | null = null
-function openai() {
-  if (!client) client = new OpenAI()
-  return client
-}
+import { openai } from './client'
 
 export interface CheckResult {
   angles: string // one paragraph; another angle the chapter develops
