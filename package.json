@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:types": "supabase gen types typescript --project-id myvtqxfcwzrntepcfvkn --schema vr > types/db.ts"
+    "db:types": "node scripts/gen-types.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",

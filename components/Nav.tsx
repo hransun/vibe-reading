@@ -24,25 +24,20 @@ export function Nav() {
   // Auth state fetched client-side via /api/me. Keeping auth out of the
   // root layout lets the layout stay sync, which lets landing prerender
   // statically (CDN cache hit, no Vercel function cold start).
-  const [auth, setAuth] = useState<AuthState>({ kind: 'loading' })
+  // Default to anon so Sign in / Sign up render immediately from SSR without
+  // waiting for /api/me — avoids blank nav on remote/LAN access where the
+  // HMR WebSocket can reload the page before the fetch completes.
+  const [auth, setAuth] = useState<AuthState>({ kind: 'anon' })
   useEffect(() => {
     let cancelled = false
     fetch('/api/me', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { email: null }))
       .then((data: { email: string | null }) => {
         if (cancelled) return
-        setAuth(
-          data.email !== null
-            ? { kind: 'user', email: data.email }
-            : { kind: 'anon' },
-        )
+        if (data.email !== null) setAuth({ kind: 'user', email: data.email })
       })
-      .catch(() => {
-        if (!cancelled) setAuth({ kind: 'anon' })
-      })
-    return () => {
-      cancelled = true
-    }
+      .catch(() => {})
+    return () => { cancelled = true }
   }, [])
 
   if (HIDE_PATTERNS.some((re) => re.test(pathname ?? ''))) return null

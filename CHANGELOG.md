@@ -17,6 +17,17 @@ For day-to-day commit history see `git log`. For deeper "why" context see
 Quality-of-life iteration on the v2 MVP after a real-book test pass turned
 up several rough edges. Driven by dogfooding, not by a roadmap.
 
+### 2026-05-08
+
+#### Changed
+- **Nav renders auth buttons immediately** — `Nav.tsx` initial state changed from `loading` to `anon` so Sign in / Sign up appear on the first paint without waiting for `/api/me`. Eliminates blank nav on LAN / slow connections where the HMR WebSocket could reload the page before the fetch resolved.
+- **Shared OpenAI singleton** — extracted `lib/ai/client.ts`; all five AI call sites (intake, relevance, briefer, asker, checker) now share one lazy-initialized `OpenAI` instance instead of each holding a copy-pasted private one.
+- **Shared book ownership check** — extracted `lib/api-helpers.ts#requireBookOwner`; used by `/api/question`, `/api/brief`, and `/api/ask` to eliminate three identical ownership-check blocks.
+- **`npm run db:types` reads project ID from `.env.local`** — replaced hardcoded prod project ID with `scripts/gen-types.mjs` that derives the Supabase project ID from `NEXT_PUBLIC_SUPABASE_URL` at runtime. Anyone cloning the repo can run `db:types` without editing `package.json`.
+
+#### Fixed
+- **README setup missing incremental migrations** — Path A in the setup guide now lists the two required follow-on SQL files (`migrate-v2.2-rate-limit.sql`, `migrate-v2.3-storage-quota.sql`) so fresh installs don't hit a missing `size_bytes` column or `vr.bump_usage` function.
+
 ### 2026-05-02 (late)
 
 #### Fixed
